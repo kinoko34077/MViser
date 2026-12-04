@@ -33,6 +33,7 @@ PR #60 exact-head Verify `37383101691` and MViser audit `37383101685` are SUCCES
 - Editor handoff: AviUtl `.exo` + After Effects `.jsx` from editable templates (#29; exedit keys unverified); JSX title strings use JSON/JavaScript escaping and EXO CP932 publication fails closed instead of replacing unrepresentable path/text characters (#51).
 
 **GUI** (ADR 0004)
+- Chord list highlighting uses binary search on ordered non-overlapping rows (#73 / PR #74; accepted implementation `0027925dab219b1871b96c7f375dccd3a0cef5f4`, post-main Verify `47405341683` and MViser audit `47405341825` SUCCESS). No additional index/cache or playback/export behavior change; whole-GUI speed and physical hardware acceptance remain separate.
 - Preview, timeline (chords / lyrics / waveform / beat grid), audio-synced playback with silent fallback (#10, #12, #18).
 - Settings window with Global / Project layers (#16); recent files, chord-colour toggle, guides (#20);
   time modes, project info (#27); light / dark theme, remembered prefs (#31).

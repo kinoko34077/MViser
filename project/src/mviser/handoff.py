@@ -7,7 +7,7 @@ be corrected after real-hardware checks without touching code.
 from __future__ import annotations
 
 import json
-import string
+import re
 from pathlib import Path
 
 from .project_data import CompiledProject
@@ -76,15 +76,16 @@ def build_jsx(project: CompiledProject, layer_files: list[Path], audio_file: Pat
 
 
 def _safe_substitute(text: str, values: dict) -> str:
-    """Replace only known `{name}` tokens; leave other braces (JS code) untouched."""
-    out = text
-    for key, value in values.items():
-        out = out.replace("{" + key + "}", str(value))
-    leftover = [name for _, name, _, _ in string.Formatter().parse(out) if name and name.isidentifier()
-                and name.endswith("_js")]
-    if leftover:
-        raise HandoffError(f"template placeholder(s) not provided: {leftover}")
-    return out
+    """Resolve placeholders in the original template only, never in inserted data."""
+    def substitute(match: re.Match[str]) -> str:
+        name = match.group(1)
+        if name in values:
+            return str(values[name])
+        if name.endswith("_js"):
+            raise HandoffError(f"template placeholder not provided: {name}")
+        return match.group(0)
+
+    return re.sub(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", substitute, text)
 
 
 def _ensure_exo_path_cp932(path: Path) -> None:

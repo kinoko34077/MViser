@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from operator import itemgetter
+
 from .project_data import CompiledProject
 from .time_format import format_time
 
@@ -19,7 +22,6 @@ def chord_rows(project: CompiledProject, time_mode: str = "absolute") -> list[di
 
 
 def current_row(rows: list[dict], frame: int) -> int | None:
-    for i, row in enumerate(rows):
-        if row["frame"] <= frame < row["end"]:
-            return i
-    return None
+    """Find the active row in the ordered, non-overlapping chord_rows output."""
+    i = bisect_right(rows, frame, key=itemgetter("frame")) - 1
+    return i if i >= 0 and frame < rows[i]["end"] else None

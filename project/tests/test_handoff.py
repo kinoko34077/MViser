@@ -62,6 +62,27 @@ class HandoffTests(unittest.TestCase):
         self.assertIn(f'beginUndoGroup("MViser import: {encoded}")', text)
         self.assertNotIn('Line 1\n"quoted"', text)
 
+    def test_jsx_placeholders_in_data_remain_literal(self):
+        import json
+
+        project = copy.deepcopy(self.project)
+        title = 'Title {files_js} {audio_js} {width} {unknown_js} {'
+        project.doc["project"]["title"] = title
+        media = self.dir / "media_{audio_js}_{fps}.mov"
+        audio = self.dir / "sound_{unknown_js}.wav"
+        text = build_jsx(project, [media], audio)
+        literal = json.dumps(title)
+        self.assertIn(f'addComp({literal}, 64, 36, 1.0, 1.000000, 10)', text)
+        self.assertIn(f'beginUndoGroup("MViser import: {literal[1:-1]}")', text)
+        self.assertIn(f'var files = [{json.dumps(media.resolve().as_posix())}];', text)
+        self.assertIn(f'new File({json.dumps(audio.resolve().as_posix())})', text)
+
+    def test_jsx_unknown_placeholder_rejected_from_template(self):
+        custom = self.dir / "unknown-placeholder.jsx"
+        custom.write_text('var x = {unknown_js};', encoding="utf-8")
+        with self.assertRaisesRegex(HandoffError, "unknown_js"):
+            build_jsx(self.project, [], None, custom)
+
     def test_exo_unencodable_media_path_fails_closed(self):
         out = self.dir / "handoff_😀"
         with patch("mviser.handoff.write_video"):

@@ -196,12 +196,7 @@ class PreviewController:
         cache_key = (width, self.total_frames)
         if cache_key not in self._peaks_cache:
             samples = int(self.total_frames / self.fps * self.WAVE_RATE)
-            clip = pcm[:samples]
-            if len(clip) < samples:  # audio shorter than the project: pad with silence
-                import numpy as np
-
-                clip = np.concatenate([clip, np.zeros((samples - len(clip), clip.shape[1]), dtype=clip.dtype)])
-            self._peaks_cache[cache_key] = waveform_peaks(clip, width)
+            self._peaks_cache[cache_key] = waveform_peaks(pcm, width, logical_samples=samples)
         return self._peaks_cache[cache_key]
 
     def grid(self, width: int):
